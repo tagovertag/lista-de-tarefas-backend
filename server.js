@@ -4,15 +4,22 @@ const cors = require("cors");
 
 const app = express();
 app.use(express.json());
-app.use(cors({ origin: "https://lista-de-tarefas.vercel.app" })); // Permite apenas o front-end hospedado
+app.use(
+  cors({
+    origin:
+      "https://lista-de-tarefas-mmq8pmcen-tagovertags-projects.vercel.app",
+  })
+);
 
-// Conecte ao MongoDB Atlas usando variável de ambiente
 mongoose
-  .connect(process.env.MONGODB_URI)
+  .connect(process.env.MONGODB_URI, {
+    serverSelectionTimeoutMS: 30000, // 30 segundos
+    connectTimeoutMS: 30000, // 30 segundos
+    socketTimeoutMS: 45000, // 45 segundos
+  })
   .then(() => console.log("Conectado ao MongoDB"))
   .catch((err) => console.error("Erro ao conectar ao MongoDB:", err));
 
-// Schema para Todo
 const todoSchema = new mongoose.Schema({
   texto: String,
   concluida: Boolean,
@@ -20,7 +27,6 @@ const todoSchema = new mongoose.Schema({
 
 const Todo = mongoose.model("Todo", todoSchema);
 
-// Rotas da API
 app.get("/todos", async (req, res) => {
   try {
     const todos = await Todo.find();
